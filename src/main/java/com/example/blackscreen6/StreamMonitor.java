@@ -8,19 +8,24 @@ import java.util.concurrent.TimeUnit;
 
 public class StreamMonitor{
 
-
-
     private long lastFrameTime = 0;
 
     private boolean isActive = false;
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private ScheduledExecutorService scheduler;
 
-    public void startMonitoring() {
+    public synchronized void startMonitoring() {
+        stopMonitoring();
+        lastFrameTime = System.currentTimeMillis();
+        scheduler = Executors.newSingleThreadScheduledExecutor();
         scheduler.scheduleAtFixedRate(this::checkStream, 3, 5, TimeUnit.SECONDS);
     }
 
-    public void stopMonitoring() {
-        scheduler.shutdownNow();
+    public synchronized void stopMonitoring() {
+        isActive = false;
+        if (scheduler != null && !scheduler.isShutdown()) {
+            scheduler.shutdownNow();
+        }
+        scheduler = null;
     }
 
     private void checkStream() {

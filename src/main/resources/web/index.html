@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Black Screen Detector</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="shell">
+    <section class="panel monitor">
+        <div>
+            <p class="eyebrow">UDP stream monitor</p>
+            <h1>Black Screen Detector</h1>
+        </div>
+        <div class="status-line">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">Loading status</span>
+        </div>
+    </section>
+
+    <section class="grid">
+        <form id="streamForm" class="panel">
+            <h2>Stream</h2>
+            <label>
+                UDP address
+                <input id="udpAddress" name="udpAddress" value="udp://@224.2.2.2:1234" required>
+            </label>
+            <label>
+                Black intensity threshold
+                <input id="blackIntensity" name="blackIntensity" type="number" min="0" max="255" value="30" required>
+            </label>
+            <div class="actions">
+                <button type="submit">Start</button>
+                <button id="stopButton" type="button" class="secondary">Stop</button>
+            </div>
+        </form>
+
+        <form id="emailForm" class="panel">
+            <h2>Email test</h2>
+            <label>
+                Recipient
+                <input name="toAddress" type="email" placeholder="recipient@example.com">
+            </label>
+            <label>
+                Subject
+                <input name="subject" value="Black Screen Detector">
+            </label>
+            <label>
+                Message
+                <textarea name="message" rows="3">Test alert from Black Screen Detector.</textarea>
+            </label>
+            <label>
+                Sender
+                <input name="fromEmail" type="email" placeholder="sender@example.com">
+            </label>
+            <label>
+                Password
+                <input name="password" type="password">
+            </label>
+            <button type="submit">Send test email</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Runtime</h2>
+        <dl class="metrics">
+            <div><dt>Running</dt><dd id="running">-</dd></div>
+            <div><dt>Active</dt><dd id="active">-</dd></div>
+            <div><dt>Retries</dt><dd id="retries">0</dd></div>
+            <div><dt>Black frames</dt><dd id="blackFrames">0</dd></div>
+            <div><dt>Frozen frames</dt><dd id="frozenFrames">0</dd></div>
+            <div><dt>Message</dt><dd id="message">-</dd></div>
+        </dl>
+    </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
