@@ -1,7 +1,5 @@
 package com.example.blackscreen6;
 
-import javafx.application.Platform;
-import org.bytedeco.javacv.CanvasFrame;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.bytedeco.javacv.Frame;
 import org.bytedeco.javacv.Java2DFrameConverter;
@@ -28,7 +26,7 @@ public class StreamProcessor {
 
     private final StreamStatusListener statusListener;
 
-    private int streamStartAttemt = 0;
+    private int streamStartAttempt = 0;
 
     private int blackFrameCounter = 0;
 
@@ -46,7 +44,10 @@ public class StreamProcessor {
 
     private ExecutorService executorService;
 
-    StreamMonitor monitor = new StreamMonitor();
+    private final StreamMonitor monitor = new StreamMonitor();
+
+    private volatile boolean active = false;
+    private volatile String lastMessage = "Idle";
 
     static {
         Security.addProvider(new BouncyCastleProvider());
@@ -62,8 +63,9 @@ public class StreamProcessor {
     }
 
     private void updateStatus(boolean isActive) {
+        active = isActive;
         if (statusListener != null) {
-            Platform.runLater(() -> statusListener.onStreamStatusChanged(isActive));
+            statusListener.onStreamStatusChanged(isActive);
         }
     }
 
@@ -85,8 +87,6 @@ public class StreamProcessor {
 
     public void processStream() {
 
-        executorService.submit(() -> {
-
                 try (FFmpegFrameGrabber grabber = new FFmpegFrameGrabber(udpAddress)) {
                    // grabber.setOption("stimeout" , "10000000");
                     grabber.setOption("timeout" , "3");
@@ -95,7 +95,8 @@ public class StreamProcessor {
                     //grabber.setFrameRate(50);
                     grabber.start();
                     updateStatus(true);
-                    streamStartAttemt = 0;
+                    streamStartAttempt = 0;
+                    lastMessage = "Stream processing started";
 
                     String previousHash = null;
                     String currentHash;
@@ -109,6 +110,9 @@ public class StreamProcessor {
                     while (!Thread.currentThread().isInterrupted()) {
                         long startTime = System.nanoTime();
                         frame = grabber.grabImage();
+                        if (frame == null || frame.image == null) {
+                            continue;
+                        }
 
                         //currentHash = getMurmurHash(getByteData(frame));
                         currentHash = hashFrame(frame);
@@ -156,7 +160,6 @@ public class StreamProcessor {
 
                      handleStreamFailure(e);
                 }
-        });
 
     }
 
@@ -229,10 +232,11 @@ public class StreamProcessor {
 
     private void handleStreamFailure(Exception e) {
 
-        streamStartAttemt++;
+        streamStartAttempt++;
         updateStatus(false);
+        lastMessage = "Stream failure: " + e.getMessage();
         int MAX_ATTEMPTS = 4;
-        if (streamStartAttemt == MAX_ATTEMPTS) {
+        if (streamStartAttempt == MAX_ATTEMPTS) {
             EmailUtil.sendAlert("Max attempts reached. " + e.getMessage());
             alertForStreamFailureSent = true;
         }
@@ -251,6 +255,7 @@ public class StreamProcessor {
     private void handleBlackScreen() {
         System.out.println("black screen");
         blackFrameCounter++;
+        lastMessage = "Black screen detected";
         if(blackFrameCounter == 500){
             EmailUtil.sendAlert("black screen for 10 seconds");
             alertForBlackScreenSent= true;
@@ -270,16 +275,17 @@ public class StreamProcessor {
         }
         monitor.startMonitoring();
         executorService = Executors.newSingleThreadExecutor();
+        lastMessage = "Starting stream processing";
         executorService.submit(this::processStream);
     }
 
     public void stopStreamProcessing() {
         if (executorService != null && !executorService.isShutdown()) {
-            statusListener.onStreamStatusChanged(false);
+            updateStatus(false);
             executorService.shutdownNow(); // Attempt to stop all actively executing tasks
            // monitor.stopMonitoring();
-            updateStatus(false);
             monitor.stopMonitoring();
+            lastMessage = "Stream processing stopped";
 
 
             try {
@@ -295,6 +301,34 @@ public class StreamProcessor {
 
     public boolean isWorking(){
         return executorService != null && !executorService.isShutdown();
+    }
+
+    public boolean isActive() {
+        return active && monitor.isActive();
+    }
+
+    public String getUdpAddress() {
+        return udpAddress;
+    }
+
+    public int getBlackIntensity() {
+        return blackIntensity;
+    }
+
+    public int getStreamStartAttempt() {
+        return streamStartAttempt;
+    }
+
+    public int getBlackFrameCounter() {
+        return blackFrameCounter;
+    }
+
+    public int getFrozenFrameCounter() {
+        return frozenFrameCounter;
+    }
+
+    public String getLastMessage() {
+        return lastMessage;
     }
 
 
@@ -402,6 +436,9 @@ public class StreamProcessor {
 
     public String hashFrame(Frame frame) {
         try {
+            if (frame == null || frame.image == null) {
+                return null;
+            }
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             ByteBuffer buffer = (ByteBuffer) frame.image[0];
 

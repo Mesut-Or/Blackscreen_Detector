@@ -1,0 +1,187 @@
+:root {
+    color-scheme: light;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f7f8;
+    color: #172026;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.shell {
+    width: min(1120px, calc(100% - 32px));
+    margin: 32px auto;
+    display: grid;
+    gap: 16px;
+}
+
+.panel {
+    background: #ffffff;
+    border: 1px solid #dce3e6;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(23, 32, 38, 0.06);
+}
+
+.monitor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: #5d6d75;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+h1,
+h2 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: clamp(2rem, 3vw, 3rem);
+}
+
+h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+form {
+    display: grid;
+    gap: 14px;
+}
+
+label {
+    display: grid;
+    gap: 6px;
+    color: #40515a;
+    font-size: 0.92rem;
+}
+
+input,
+textarea {
+    width: 100%;
+    border: 1px solid #c9d3d8;
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: #172026;
+    font: inherit;
+    background: #fbfcfc;
+}
+
+input:focus,
+textarea:focus {
+    outline: 2px solid #87bfff;
+    border-color: #2b79c2;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    background: #156f5b;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #31424b;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #40515a;
+    white-space: nowrap;
+}
+
+.dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #c0362c;
+    box-shadow: 0 0 0 4px rgba(192, 54, 44, 0.15);
+}
+
+.dot.active {
+    background: #18865f;
+    box-shadow: 0 0 0 4px rgba(24, 134, 95, 0.16);
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.metrics div {
+    border: 1px solid #e3e9ec;
+    border-radius: 6px;
+    padding: 12px;
+    min-width: 0;
+}
+
+dt {
+    color: #5d6d75;
+    font-size: 0.78rem;
+    margin-bottom: 6px;
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 650;
+}
+
+@media (max-width: 760px) {
+    .shell {
+        width: min(100% - 20px, 1120px);
+        margin: 10px auto;
+    }
+
+    .monitor,
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .monitor {
+        display: grid;
+    }
+
+    .metrics {
+        grid-template-columns: 1fr;
+    }
+}
